@@ -1,43 +1,83 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Naina Dugar — RPG Pixel Portfolio</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Retro Fonts: Press Start 2P & Silkscreen -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        pixel: ['"Press Start 2P"', 'monospace'],
-                        retro: ['"Silkscreen"', 'monospace'],
-                    },
-                    colors: {
-                        rpg: {
-                            bg: '#0a0a0c',
-                            card: '#16161a',
-                            panel: '#24242a',
-                            border: '#3a3a42',
-                            white: '#f0f0f5',
-                            gold: '#d9a046',
-                            goldHover: '#f0b454',
-                            gray: '#8a8a98',
-                            darkGold: '#8c6221',
-                        }
-                    }
-                }
-            }
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Naina Dugar | Full-Stack Developer</title>
+    <meta
+      name="description"
+      content="Portfolio of Naina Dugar, full-stack developer working on AI engineering. About, projects, achievements and contact, around a portrait built from glowing dots."
+    />
+    <meta name="theme-color" content="#0f110d" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Naina Dugar | Full-Stack Developer" />
+    <meta
+      property="og:description"
+      content="Full-stack web apps and LLM-powered agents. Open to internships and full-time roles."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f110d'/><text x='16' y='23' font-family='Georgia,serif' font-size='21' text-anchor='middle' fill='%23f0e5c8'>N</text></svg>"
+    />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
         }
+      }
     </script>
-</head>
-<body class="selection:bg-d9a046 selection:text-black">
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-</body>
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body data-phase="loading" data-section="hero">
+    <a class="skip" href="#about">Skip to content</a>
+
+    <!-- The dot portrait: one fixed WebGL canvas behind every section -->
+    <div class="stage" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="logo" href="#top">Naina.</a>
+      <nav class="nav" aria-label="Sections">
+        <a class="pill" href="#about">About</a>
+        <a class="pill" href="#work">Work</a>
+        <a class="pill" href="#achievements">Wins</a>
+        <a class="pill" href="#contact">Contact</a>
+        <a class="pill pill-solid" href="https://docs.google.com/document/d/1ZTDYSXBhKJdQ0tzVCfO_k-Ir_0YlQthtHQmTl7ctfqA/edit?usp=sharing" target="_blank" rel="noopener">Resume</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="top" aria-label="Introduction" data-snap>
+        <h1 class="name">Naina Dugar</h1>
+        <p class="tagline">Full-Stack Developer | AI Engineering</p>
+        <div class="hero-foot">
+          <p class="avail"><i aria-hidden="true"></i><span></span></p>
+          <a class="pill" href="#work">View my work <span aria-hidden="true">↓</span></a>
+        </div>
+        <p class="status" role="alert" hidden>Could not load the portrait. Refresh to try again.</p>
+      </section>
+
+      <section class="about" id="about" aria-labelledby="about-title" data-snap></section>
+
+      <section class="work" id="work" aria-labelledby="work-title" data-snap>
+        <div class="work-pin">
+          <div class="work-stage" tabindex="0" role="group" aria-roledescription="carousel"></div>
+          <h2 class="sr-only" id="work-title">Projects</h2>
+          <div class="caption"></div>
+          <div class="meter"></div>
+          <div class="case" role="dialog" aria-modal="true" aria-label="Project" inert></div>
+        </div>
+      </section>
+
+      <section class="achieve" id="achievements" aria-labelledby="achieve-title" data-snap></section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-title" data-snap></section>
+    </main>
+
+    <div class="follow" aria-hidden="true"><i></i><b></b><span>View</span></div>
+    <div class="grain" aria-hidden="true"></div>
+    <p class="sr-only" aria-live="polite" id="live"></p>
+  </body>
 </html>
