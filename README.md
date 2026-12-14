@@ -26,6 +26,7 @@ so you need an internet connection.
 - `src/main.js`: the renderer, the portrait's timeline and pointer, and how the portrait moves and
   dims as you scroll.
 - `src/sections.js`: writes the About section and footer from `content.js`.
+- `src/menu.js`: the full-screen menu on phones.
 - `src/work.js` and `src/workShaders.js`: the projects spiral, its card art, case study and index.
 
 With reduced motion turned on in the OS, the one-off entrances and everything you drive with the

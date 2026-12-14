@@ -46,7 +46,12 @@
         <a class="pill" href="#contact">Contact</a>
         <a class="pill pill-solid" href="https://docs.google.com/document/d/1ZTDYSXBhKJdQ0tzVCfO_k-Ir_0YlQthtHQmTl7ctfqA/edit?usp=sharing" target="_blank" rel="noopener">Resume</a>
       </nav>
+      <!-- Phones only: opens the full-screen menu, filled from the links above by src/menu.js -->
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+        <i></i><i></i><i></i>
+      </button>
     </header>
+    <nav class="menu" id="menu" aria-label="Menu" inert></nav>
 
     <main>
       <section class="hero" id="top" aria-label="Introduction" data-snap>

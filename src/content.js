@@ -2,7 +2,9 @@
 // site's content/resume.json (git stash). Never invent anything here: use a clear TODO.
 
 export const about = {
-  // The About section shows only this intro and the education cards.
+  // The About section shows only this heading, the intro and the education cards.
+  // Each part of the heading stays on one line; phones stack them.
+  heading: ['From ideas', 'to','smart solutions'],
   intro:
     "I'm Naina, and my favourite moment is when an idea stops being a sketch and becomes a link you can open. I build full-stack web apps with React and Node.js, and AI agents that search, read, write, then question their own work. I once built an AI tutor alone in 180 minutes and finished runner-up. Between projects, you'll find me solving DSA problems or helping run a college event.",
   lead: 'I build full-stack web apps and LLM-powered agents.',
@@ -11,7 +13,7 @@ export const about = {
     'Away from projects I practise data structures and algorithms, compete in hackathons and organise college events.',
   ],
   location: 'Bengaluru, India',
-  email: 'nainadugar.official@gmail.com', // public at the owner's request (2026-12-14)
+  email: 'nainadugar.official@gmail.com', // shown in Contact at the owner's request (2026-12-14)
   open: 'Open to internships and full-time roles',
   stats: [
     { value: '500+', label: 'DSA problems solved' },

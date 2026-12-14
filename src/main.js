@@ -11,6 +11,7 @@ import {
   lightVertex,
 } from './shaders.js';
 import { renderAbout, renderAchievements, renderContact, renderHero, revealOnScroll } from './sections.js';
+import { initMenu } from './menu.js';
 import { initSnap } from './snap.js';
 import { createWork } from './work.js';
 
@@ -48,6 +49,7 @@ renderHero();
 renderAbout();
 renderAchievements();
 renderContact();
+initMenu();
 initSnap();
 revealOnScroll();
 
@@ -161,7 +163,7 @@ const contactEl = document.querySelector('.contact');
 
 // The top bar marks the section on screen.
 const NAV = { about: '#about', work: '#work', achieve: '#achievements', contact: '#contact' };
-const navLinks = document.querySelectorAll('.nav a[href^="#"]');
+const navLinks = document.querySelectorAll('.nav a[href^="#"], .menu a[href^="#"]');
 
 // How visible the portrait is at each point down the page (owner's numbers): it fades as you
 // scroll but stays at 60 % or more through the last project, 50 % behind Achievements and

@@ -6,6 +6,6 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",
-    "check": "node --check src/main.js && node --check src/dots.js && node --check src/dots.worker.js && node --check src/shaders.js && node --check src/work.js && node --check src/workShaders.js && node --check src/sections.js && node --check src/snap.js && node --check src/content.js && node --check scripts/serve.mjs"
+    "check": "node --check src/main.js && node --check src/dots.js && node --check src/dots.worker.js && node --check src/shaders.js && node --check src/work.js && node --check src/workShaders.js && node --check src/sections.js && node --check src/snap.js && node --check src/menu.js && node --check src/content.js && node --check scripts/serve.mjs"
   }
 }

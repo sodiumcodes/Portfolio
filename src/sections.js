@@ -20,11 +20,13 @@ export function renderAbout() {
   el.innerHTML = `
     <div class="about-center">
       <div class="about-top">
-        <h2 class="about-title reveal" id="about-title" style="--ry:40px">About me</h2>
-        <p class="about-intro" data-chars="${n}">
-          <span class="sr-only">${esc(about.intro)}</span>
-          <span aria-hidden="true">${words}</span>
-        </p>
+        <h2 class="about-title reveal" id="about-title" style="--ry:40px;--len:${Math.max(...about.heading.map((h) => h.length))}">${about.heading.map((h) => `<span>${esc(h)}</span>`).join(' ')}</h2>
+        <div class="about-panel reveal" style="--i:1">
+          <p class="about-intro" data-chars="${n}">
+            <span class="sr-only">${esc(about.intro)}</span>
+            <span aria-hidden="true">${words}</span>
+          </p>
+        </div>
       </div>
       <div class="edu">
         ${about.education
@@ -40,8 +42,7 @@ export function renderAbout() {
     </div>`;
 
   // Each character goes from 0.2 to 1 opacity as About scrolls in: from its top at 60 % of
-  // the screen until the whole section is on screen, so every stop of the section-by-section
-  // scroll shows the text either lighting up or fully lit.
+  // the screen until it reaches the top, so the text is always fully lit once you arrive.
   const sec = el;
   const para = el.querySelector('.about-intro');
   const chars = [...para.querySelectorAll('.ch')];
@@ -51,8 +52,7 @@ export function renderAbout() {
     queued = false;
     const r = sec.getBoundingClientRect();
     const vh = innerHeight;
-    const endTop = r.height - vh > 40 ? vh - r.height : 0; // where the section's last stop puts it
-    const p = clamp((vh * 0.6 - r.top) / Math.max(1, vh * 0.6 - endTop), 0, 1);
+    const p = clamp((vh * 0.6 - r.top) / (vh * 0.6), 0, 1);
     for (let i = 0; i < total; i++) {
       const c = i / total;
       const a = Math.max(0, c - 0.1);
@@ -79,9 +79,11 @@ export function renderAchievements() {
   const N = cards.length;
   el.innerHTML = `
     <div class="achieve-head">
-      <p class="eyebrow reveal">Achievements</p>
-      <h2 class="achieve-title reveal" id="achieve-title" style="--i:1">Wins along the way</h2>
+      <h2 class="achieve-title reveal" id="achieve-title">Wins along the way</h2>
     </div>
+    <div class="ring-wrap">
+    <button class="ring-btn prev" type="button" aria-label="Previous win"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="ring-btn next" type="button" aria-label="Next win"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <div class="ring reveal" style="--i:2" tabindex="0" role="region" aria-roledescription="carousel"
       aria-label="Achievements. Use the left and right arrow keys to move through them.">
       ${cards
@@ -95,6 +97,7 @@ export function renderAchievements() {
           </div>`,
         )
         .join('')}
+    </div>
     </div>`;
 
   const ring = el.querySelector('.ring');
@@ -191,6 +194,9 @@ export function renderAchievements() {
     },
     true,
   );
+  const wrap = el.querySelector('.ring-wrap');
+  wrap.querySelector('.prev').addEventListener('click', () => go(Math.round(target) - 1));
+  wrap.querySelector('.next').addEventListener('click', () => go(Math.round(target) + 1));
   // Left and right work whenever this section is on screen, focused or not.
   addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -232,6 +238,19 @@ export function renderContact() {
   const mail = phone
     ? `href="mailto:${about.email}"`
     : `href="${esc(gmail)}" target="_blank" rel="noopener"`;
+  // Clicking a row copies it; its arrow opens it.
+  const rows = [
+    { label: 'Email', text: about.email, copy: about.email, attrs: mail, open: 'Write an email to Naina' },
+    ...about.links
+      .filter((l) => l !== linkedin)
+      .map((l) => ({
+        label: l.label,
+        text: handle(l.url),
+        copy: l.url,
+        attrs: `href="${l.url}" target="_blank" rel="noopener"`,
+        open: `Open ${l.label}`,
+      })),
+  ];
   el.innerHTML = `
     <div class="contact-grid">
       <figure class="photo reveal" style="--rx:-24px;--ry:0px">
@@ -250,17 +269,18 @@ export function renderContact() {
         </dl>
         <div class="contact-actions reveal" style="--i:4">
           <a class="cta" href="${linkedin.url}" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
-          <a class="pill email-btn" ${mail} title="${about.email}">Email me</a>
           <a class="pill" href="${about.resume}" target="_blank" rel="noopener">View resume</a>
         </div>
         <ul class="contact-links reveal" style="--i:5">
-          ${about.links
-            .filter((l) => l !== linkedin)
+          ${rows
             .map(
-              (l) => `<li><a href="${l.url}" target="_blank" rel="noopener">
-                <span class="cl-label">${esc(l.label)}</span>
-                <span class="cl-handle">${esc(handle(l.url))}</span>
-                <span class="arrow" aria-hidden="true">↗</span></a></li>`,
+              (l) => `<li>
+                <button class="cl-copy" type="button" data-copy="${esc(l.copy)}" aria-label="Copy ${esc(l.label)}: ${esc(l.text)}">
+                  <span class="cl-label">${esc(l.label)}</span>
+                  <span class="cl-handle">${esc(l.text)}</span>
+                </button>
+                <a class="cl-open" ${l.attrs} aria-label="${esc(l.open)}"><span class="arrow" aria-hidden="true">↗</span></a>
+              </li>`,
             )
             .join('')}
         </ul>
@@ -276,20 +296,52 @@ export function renderContact() {
   img.addEventListener('load', fit);
   fit();
 
-  // The button also copies the address, for visitors who don't use Gmail.
-  const email = el.querySelector('.email-btn');
-  let timer = 0;
-  email.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(about.email);
-    } catch {
-      return; // clipboard blocked: the mail link still works
-    }
-    email.textContent = 'Address copied';
-    document.getElementById('live').textContent = 'Email address copied';
-    clearTimeout(timer);
-    timer = setTimeout(() => (email.textContent = 'Email me'), 1800);
+  // The row says what happened for a moment, then shows its text again.
+  const live = document.getElementById('live');
+  const timers = new Map();
+  el.querySelector('.contact-links').addEventListener('click', async (e) => {
+    const row = e.target.closest('.cl-copy');
+    if (!row) return;
+    const label = row.querySelector('.cl-label').textContent;
+    const text = row.querySelector('.cl-handle');
+    const ok = await copyText(row.dataset.copy);
+    text.dataset.text ??= text.textContent;
+    text.textContent = ok ? 'Copied to clipboard' : 'Could not copy, use the arrow';
+    row.classList.toggle('copied', ok);
+    live.textContent = ok ? `${label} copied` : `Could not copy ${label}`;
+    clearTimeout(timers.get(row));
+    timers.set(
+      row,
+      setTimeout(() => {
+        text.textContent = text.dataset.text;
+        row.classList.remove('copied');
+      }, 1800),
+    );
   });
+}
+
+// The clipboard API needs https or localhost; the old way covers a phone opening the dev server.
+async function copyText(value) {
+  try {
+    await navigator.clipboard.writeText(value);
+    return true;
+  } catch {
+    const t = document.createElement('textarea');
+    t.value = value;
+    t.style.cssText = 'position:fixed;opacity:0';
+    const back = document.activeElement;
+    document.body.append(t);
+    t.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {
+      /* stays false */
+    }
+    t.remove();
+    back?.focus({ preventScroll: true });
+    return ok;
+  }
 }
 
 // The availability line at the bottom of the landing.

@@ -84,7 +84,8 @@ function nearest() {
 }
 
 export function initSnap() {
-  const caseOpen = () => body.dataset.case === 'open';
+  // True while a case study or the phone menu covers the page: the page behind stays put.
+  const caseOpen = () => body.dataset.case === 'open' || body.dataset.menu === 'open';
 
   // Wheel and trackpad: the first event of a gesture moves one stop; the rest of that
   // gesture (trackpad momentum, a fast-spun wheel) is swallowed until it pauses.
