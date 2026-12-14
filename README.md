@@ -1,16 +1,35 @@
-# React + Vite
+# Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Naina Dugar's portfolio: one scrolling page with a landing, an About section and a projects
+spiral. Behind all of it sits a bust drawn from tens of thousands of glowing dots in WebGL
+(three.js). The dots start scattered and fly in to form it, it turns to follow your cursor (which
+becomes a small light), and it stays as the interactive background while you scroll. The projects
+are curved cards on a 3D spiral: scroll to travel, click a card to open its case study.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm run dev
+```
 
-## React Compiler
+Open http://localhost:3010. No install step; three.js, the fonts and the 3D model load from CDNs,
+so you need an internet connection.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## How it is made
 
-## Expanding the Oxlint configuration
+- `index.html`: the page and the import map for three.js 0.170.0.
+- `src/content.js`: every piece of personal content (about, skills, achievements, projects).
+- `src/styles.css`: colours, type, layout of every section, and the film grain overlay.
+- `src/dots.js` (run inside `src/dots.worker.js`): samples the 3D model into dots (40,000 on
+  desktop, 24,000 on phones).
+- `src/shaders.js`: the GLSL for the dots, the cursor light and the drifting dust.
+- `src/main.js`: the renderer, the portrait's timeline and pointer, and how the portrait moves and
+  dims as you scroll.
+- `src/sections.js`: writes the About section and footer from `content.js`.
+- `src/work.js` and `src/workShaders.js`: the projects spiral, its card art, case study and index.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+With reduced motion turned on in the OS, the one-off entrances and everything you drive with the
+cursor or scroll still work; only the motion that never stops (breathing, drifting dust, glints,
+the spiral's slow spin) is switched off.
+
+`npm run check` syntax-checks the scripts.
