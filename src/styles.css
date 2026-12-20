@@ -39,7 +39,7 @@
   --glass-h: rgba(30, 35, 26, 0.86);
   --shadow: 0 18px 50px -18px rgba(0, 0, 0, 0.85);
   --brand: clamp(46px, 6.4vw, 96px);
-  --n: 7;
+  --n: 6;
 }
 
 *,
@@ -399,9 +399,26 @@ main {
   }
 }
 
+/* ---------- The intro and the projects: one pinned screen that slides sideways ----------
+   Scroll length: one screen for the slide, then 46 % of a screen per project card. */
+.journey {
+  position: relative;
+  height: calc(max(100vh, 560px) + 100vh + (var(--n) - 1) * 46vh);
+  height: calc(max(100svh, 560px) + 100svh + (var(--n) - 1) * 46svh);
+}
+.journey-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: clip;
+}
+
 /* ---------- Hero (the landing) ---------- */
 .hero {
-  position: relative;
+  position: absolute;
+  inset: 0 0 auto;
   height: 100vh;
   height: 100svh;
   min-height: 480px;
@@ -560,9 +577,10 @@ main {
     font-size: clamp(3rem, 6.2vw, 92px);
   }
 }
-/* The same dark glass as the Wins cards, so the text reads clearly over the dots. */
+/* The same dark glass as the Wins cards, one look for every box. */
 .about-panel,
-.edu-card {
+.edu-card,
+.skill-box {
   border: 1px solid rgba(127, 168, 163, 0.28);
   border-radius: 20px;
   background:
@@ -573,6 +591,9 @@ main {
   box-shadow:
     0 30px 60px -30px rgba(0, 0, 0, 0.9),
     inset 0 1px 0 rgba(240, 229, 200, 0.07);
+}
+.skill-box {
+  padding: 24px 24px 28px;
 }
 .about-panel {
   width: min(100%, 860px);
@@ -663,6 +684,69 @@ main {
   .cta {
     padding: 16px 48px;
     font-size: 15px;
+  }
+}
+
+/* ---------- Skills: one box per group ---------- */
+.skills {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(28px, 5vh, 52px);
+  padding: 104px var(--edge) 64px;
+}
+.skills-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(38px, 4.6vw, 64px);
+  line-height: 1.02;
+  text-align: center;
+}
+.skills-grid {
+  width: 100%;
+  max-width: 1120px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.skill-box.wide {
+  grid-column: span 3;
+}
+.skill-box h3 {
+  margin: 0 0 18px;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(24px, 2.1vw, 30px);
+  line-height: 1.1;
+}
+.skill-box ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.skill-box .chip {
+  padding: 6px 13px;
+  font-size: 14px;
+  white-space: normal;
+}
+@media (max-width: 1000px) {
+  .skills-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .skill-box.wide {
+    grid-column: span 2;
+    order: -1;
+  }
+  .skill-box:last-child {
+    grid-column: span 2; /* five boxes left over: the last one fills its row */
   }
 }
 
@@ -837,6 +921,7 @@ main {
   border-radius: 50%;
   background: var(--color-tech);
 }
+[data-section='skills'] .topbar::before,
 [data-section='achieve'] .topbar::before,
 [data-section='contact'] .topbar::before {
   opacity: 1;
@@ -889,18 +974,10 @@ button:hover .arrow {
 
 /* ---------- Work: the spiral ---------- */
 .work {
-  position: relative;
-  height: calc(100vh + (var(--n) - 1) * 46vh);
-  height: calc(100svh + (var(--n) - 1) * 46svh);
+  position: absolute;
+  inset: 0;
   overflow: clip;
-}
-.work-pin {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  min-height: 560px;
-  overflow: clip;
+  transform: translateX(100%); /* src/snap.js slides it in */
 }
 .work-stage {
   position: absolute;

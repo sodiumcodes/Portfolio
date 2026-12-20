@@ -10,9 +10,16 @@ import {
   lightFragment,
   lightVertex,
 } from './shaders.js';
-import { renderAbout, renderAchievements, renderContact, renderHero, revealOnScroll } from './sections.js';
+import {
+  renderAbout,
+  renderAchievements,
+  renderContact,
+  renderHero,
+  renderSkills,
+  revealOnScroll,
+} from './sections.js';
 import { initMenu } from './menu.js';
-import { initSnap } from './snap.js';
+import { initSnap, placeSlide, slideProgress } from './snap.js';
 import { createWork } from './work.js';
 
 const MODEL_URL =
@@ -42,19 +49,19 @@ const srgb = (hex) => {
   return new THREE.Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 };
 const ease = (dt, rate) => 1 - Math.exp(-dt * rate);
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 // ---------- Sections written from content.js ----------
 renderHero();
-renderAbout();
+renderSkills();
 renderAchievements();
+renderAbout();
 renderContact();
 initMenu();
 initSnap();
 revealOnScroll();
 
 // ---------- Renderer and scene ----------
-// One renderer for the whole site: the portrait first, then the projects spiral over it.
+// One renderer for the whole site: the portrait on the intro, then the projects spiral.
 let renderer = null;
 try {
   renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
@@ -72,10 +79,12 @@ renderer.setClearColor('#0f110d');
 renderer.autoClear = false;
 stage.append(renderer.domElement);
 
+// The portrait and its light belong to the intro only; the faint dust stays behind every section.
 const scene = new THREE.Scene();
+const dustScene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 
-function addPoints(geometry, vertexShader, fragmentShader, uniforms) {
+function addPoints(geometry, vertexShader, fragmentShader, uniforms, into = scene) {
   const points = new THREE.Points(
     geometry,
     new THREE.ShaderMaterial({
@@ -88,7 +97,7 @@ function addPoints(geometry, vertexShader, fragmentShader, uniforms) {
     }),
   );
   points.frustumCulled = false;
-  scene.add(points);
+  into.add(points);
   uniforms.points = points;
   return uniforms;
 }
@@ -145,7 +154,7 @@ const dust = addPoints(dustGeo, dustVertex, dustFragment, {
   uOn: { value: 0 },
   uDpr: { value: dpr },
   uInk: { value: ink },
-});
+}, dustScene);
 
 function setPixelRatio(next) {
   dpr = next;
@@ -155,39 +164,21 @@ function setPixelRatio(next) {
   dust.uDpr.value = dpr;
 }
 
-let viewW = 1;
 const aboutEl = document.querySelector('.about');
-const workEl = document.querySelector('.work');
+const skillsEl = document.querySelector('.skills');
 const achieveEl = document.querySelector('.achieve');
 const contactEl = document.querySelector('.contact');
 
 // The top bar marks the section on screen.
-const NAV = { about: '#about', work: '#work', achieve: '#achievements', contact: '#contact' };
+const NAV = {
+  work: '#work',
+  skills: '#skills',
+  achieve: '#achievements',
+  about: '#about',
+  contact: '#contact',
+};
 const navLinks = document.querySelectorAll('.nav a[href^="#"], .menu a[href^="#"]');
 
-// How visible the portrait is at each point down the page (owner's numbers): it fades as you
-// scroll but stays at 60 % or more through the last project, 50 % behind Achievements and
-// 30 % behind Contact. Linear in between, keyed to where each section starts.
-function figureLevel() {
-  const top = (el) => el.getBoundingClientRect().top + scrollY;
-  const lastCard = top(workEl) + workEl.offsetHeight - workEl.firstElementChild.offsetHeight;
-  const pts = [
-    [0, 1],
-    [top(aboutEl), 0.75],
-    [top(workEl), 0.65],
-    [lastCard, 0.6],
-    [top(achieveEl), 0.5],
-    [top(contactEl), 0.3],
-  ];
-  const y = scrollY;
-  if (y <= 0) return 1;
-  for (let i = 1; i < pts.length; i++) {
-    const [y1, v1] = pts[i];
-    const [y0, v0] = pts[i - 1];
-    if (y <= y1) return v0 + (v1 - v0) * clamp((y - y0) / Math.max(1, y1 - y0), 0, 1);
-  }
-  return pts[pts.length - 1][1];
-}
 function resize() {
   const w = innerWidth;
   const h = innerHeight;
@@ -199,7 +190,6 @@ function resize() {
   camera.lookAt(TARGET);
   camera.updateProjectionMatrix();
   const viewH = 2 * dist * TAN15;
-  viewW = viewH * aspect;
   bust.uSpread.value.set(viewH * aspect * 1.05, viewH * 1.05);
 }
 resize();
@@ -289,25 +279,24 @@ function frame(now) {
   head.y += (hy - head.y) * ease(dt, headRate);
   bust.uHead.value.set(head.x, -head.y);
 
-  // Below the landing the portrait stays as the background: it moves aside for About,
-  // dims behind the projects, and keeps following the cursor everywhere.
-  const vh = innerHeight;
-  const k1 = clamp(scrollY / (vh * 0.9), 0, 1);
+  // Scrolling off the intro slides the portrait out to the left with it; past that point it is
+  // not drawn at all.
+  placeSlide();
+  const slide = slideProgress();
   work.update(dt, t, now);
-  const wv = work.visibility;
-  const dim = figureLevel() * (1 - work.openAmount * 0.6);
-  bust.uDim.value += (dim - bust.uDim.value) * ease(dt, 8);
-  light.uOn.value = lightOn * (1 - 0.55 * wv) * (1 - work.openAmount * 0.7);
-  const near = (el) => el.getBoundingClientRect().top < vh * 0.5;
+  light.uOn.value = lightOn;
+  const near = (el) => el.getBoundingClientRect().top < innerHeight * 0.5;
   const section = near(contactEl)
     ? 'contact'
-    : near(achieveEl)
-      ? 'achieve'
-      : wv > 0.5
-        ? 'work'
-        : k1 > 0.5
-          ? 'about'
-          : 'hero';
+    : near(aboutEl)
+      ? 'about'
+      : near(achieveEl)
+        ? 'achieve'
+        : near(skillsEl)
+          ? 'skills'
+          : slide > 0.5
+            ? 'work'
+            : 'hero';
   if (body.dataset.section !== section) {
     body.dataset.section = section;
     for (const a of navLinks) {
@@ -317,7 +306,12 @@ function frame(now) {
   }
 
   renderer.clear();
-  renderer.render(scene, camera);
+  renderer.render(dustScene, camera);
+  if (slide < 1) {
+    if (slide > 0) camera.setViewOffset(innerWidth, innerHeight, slide * innerWidth, 0, innerWidth, innerHeight);
+    renderer.render(scene, camera);
+    if (slide > 0) camera.clearViewOffset();
+  }
   work.render();
 
   // If frames are slow once things settle, drop to 1x pixels (the biggest single cost).

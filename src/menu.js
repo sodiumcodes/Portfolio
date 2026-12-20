@@ -1,7 +1,7 @@
 // The phone menu. The three-line button opens a full-screen list of the same links as the top bar.
 // Picking one fills its row, rolls the title's letters over one by one beside a small star,
 // then the menu lifts away with that section already in place.
-import { scrollToY } from './snap.js';
+import { scrollToY, sectionY } from './snap.js';
 
 const STAR =
   '<svg class="mi-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c.9 6.2 4.3 9.6 10.5 10.5-6.2.9-9.6 4.3-10.5 10.5C11.1 16.3 7.7 12.9 1.5 12 7.7 11.1 11.1 7.7 12 1.5Z"/></svg>';
@@ -63,7 +63,7 @@ export function initMenu() {
     const section = a.hash && a.getAttribute('href').startsWith('#') ? document.querySelector(a.hash) : null;
     if (section) e.preventDefault();
     loading = setTimeout(() => {
-      if (section) scrollToY(section.getBoundingClientRect().top + scrollY, 1);
+      if (section) scrollToY(sectionY(section), 1);
       setOpen(false, !section);
       if (section) {
         if (!section.hasAttribute('tabindex')) section.setAttribute('tabindex', '-1');

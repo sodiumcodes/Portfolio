@@ -1,8 +1,8 @@
 // The projects spiral: curved cards on a 3D spiral that winds back into a point of light.
 // Scrolling flies the spiral forward one card at a time; clicking a card flies it into a
 // panel on the left while its case study rises in on the right. Drawn with the portrait's
-// renderer, on top of it, so the portrait stays behind as the background.
-import { scrollToY } from './snap.js';
+// renderer. The section slides in from the right while the intro slides out to the left.
+import { runway, scrollToY, slideLength } from './snap.js';
 import * as THREE from 'three';
 import { projects } from './content.js';
 import { cardFragment, cardVertex, coreFragment, coreVertex } from './workShaders.js';
@@ -11,8 +11,8 @@ const N = projects.length;
 const CARD_W = 2.5;
 const CARD_H = 1.5625;
 const RIGS = {
-  wide: { ax: 1.6, ay: -0.45, r: 2.8, step: 0.8, dz: 1.35, z0: -5.4, tilt: 0.86, th0: 2.75, dir: -1, fov: 50 },
-  tall: { ax: 0.65, ay: -0.75, r: 2.45, step: 0.82, dz: 1.4, z0: -6.4, tilt: 0.95, th0: 1.95, dir: -1, fov: 64 },
+  wide: { ax: 1.05, ay: -0.8, r: 2.8, step: 0.8, dz: 1.35, z0: -5.4, tilt: 0.86, th0: 2.75, dir: -1, fov: 50 },
+  tall: { ax: 0.45, ay: -0.75, r: 2.1, step: 0.82, dz: 1.4, z0: -6.4, tilt: 0.95, th0: 1.95, dir: -1, fov: 64 },
 };
 
 const pad = (i) => String(i + 1).padStart(2, '0');
@@ -171,17 +171,15 @@ function drawCard(ctx, p, img) {
 export function createWork({ renderer, coarse, reduced }) {
   const body = document.body;
   const section = document.querySelector('.work');
-  const pin = section.querySelector('.work-pin');
-  const stageEl = pin.querySelector('.work-stage');
-  const caption = pin.querySelector('.caption');
-  const meter = pin.querySelector('.meter');
-  const caseEl = pin.querySelector('.case');
+  const stageEl = section.querySelector('.work-stage');
+  const caption = section.querySelector('.caption');
+  const meter = section.querySelector('.meter');
+  const caseEl = section.querySelector('.case');
   const follow = document.querySelector('.follow');
   const live = document.getElementById('live');
 
-  section.style.setProperty('--n', N);
   document.documentElement.style.setProperty('--n', N);
-  section.dataset.cards = N;
+  section.closest('.journey').dataset.cards = N;
   stageEl.setAttribute(
     'aria-label',
     `${N} projects. Scroll or use the arrow keys to move through them, Enter to open the one in front.`,
@@ -248,10 +246,8 @@ export function createWork({ renderer, coarse, reduced }) {
   const followPos = { x: -999, y: -999 };
   const accent = srgb(projects[0].accent);
 
-  const runway = () => section.offsetHeight - pin.offsetHeight;
-  const sectionTop = () => section.getBoundingClientRect().top + scrollY;
   function scrollToCard(i, behavior = 'smooth') {
-    const top = sectionTop() + (clamp(i, 0, N - 1) / (N - 1)) * runway();
+    const top = slideLength() + (clamp(i, 0, N - 1) / (N - 1)) * runway();
     if (behavior === 'instant') scrollTo({ top: Math.round(top), behavior: 'instant' });
     else scrollToY(Math.round(top));
   }
@@ -268,7 +264,7 @@ export function createWork({ renderer, coarse, reduced }) {
           }</button>`,
       )
       .join('');
-    pin.append(row);
+    section.append(row);
     row.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (b) openCase(Number(b.dataset.i));
@@ -608,9 +604,8 @@ export function createWork({ renderer, coarse, reduced }) {
     const vh = innerHeight;
     const vw = innerWidth;
     const rect = section.getBoundingClientRect();
-    const pr = pin.getBoundingClientRect();
-    visible = pr.bottom > 0 && pr.top < vh;
-    visibility = clamp(1 - Math.abs(pr.top) / vh, 0, 1);
+    visible = rect.bottom > 0 && rect.left < vw - 0.5;
+    visibility = clamp(1 - Math.max(Math.abs(rect.top) / vh, Math.abs(rect.left) / vw), 0, 1);
     if (!visible && openIdx === null) {
       follow.classList.remove('on');
       return;
@@ -620,7 +615,7 @@ export function createWork({ renderer, coarse, reduced }) {
       disp = target - 5.5; // the spiral flies out of the light the first time it is seen
     }
 
-    target = openIdx !== null ? openIdx : clamp((-rect.top / runway()) * (N - 1), 0, N - 1);
+    target = openIdx !== null ? openIdx : clamp(((scrollY - slideLength()) / runway()) * (N - 1), 0, N - 1);
     if (!hintGone && target / (N - 1) > 0.05) {
       hintGone = true;
       hint.classList.add('gone');
@@ -630,6 +625,8 @@ export function createWork({ renderer, coarse, reduced }) {
     const v = (disp - before) / Math.max(dt, 1e-3);
     warp += (clamp(Math.abs(v) * 0.32, 0, 1.3) - warp) * ease(dt, 5);
     if (!reduced) spin += dt * 0.03 * (1 - openAmt * 0.7);
+    // The cards sway in place instead of drifting round, so they stay centered and off the caption.
+    const sway = reduced ? 0 : Math.sin(t * 0.4) * 0.05;
     travel = disp * 0.5 + (reduced ? 0 : t * 0.04);
     openAmt += ((openIdx !== null ? 1 : 0) - openAmt) * ease(dt, 5);
 
@@ -639,10 +636,11 @@ export function createWork({ renderer, coarse, reduced }) {
     barFill.style.scale = narrowBar.matches ? `${fill} 1` : `1 ${fill}`;
     accent.lerp(srgb(projects[openIdx ?? ((idx % N) + N) % N].accent), ease(dt, 3));
 
-    // camera: pointer parallax, shifted with the pin while it slides in or out
+    // camera: pointer parallax, shifted with the section while it slides in or out
     look.lerp(ptrIn || openIdx !== null ? ptr : zero, ease(dt, 3));
     camera.rotation.set(look.y * 0.035, -look.x * 0.05, 0);
-    if (Math.abs(pr.top) > 0.5) camera.setViewOffset(vw, vh, 0, -pr.top, vw, vh);
+    if (Math.abs(rect.top) > 0.5 || Math.abs(rect.left) > 0.5)
+      camera.setViewOffset(vw, vh, -rect.left, -rect.top, vw, vh);
     else camera.clearViewOffset();
     camera.updateMatrixWorld();
 
@@ -684,7 +682,7 @@ export function createWork({ renderer, coarse, reduced }) {
       const h = c.hover;
       const prog = c.prog;
 
-      const U = th0 + dir * X * step * (1 - warp * 0.06) + spin;
+      const U = th0 + dir * X * step * (1 - warp * 0.06) + sway;
       const cu = Math.cos(U);
       const su = Math.sin(U);
       spiralPos.set(ax + r * cu - cu * 0.32 * h, ay + r * su - su * 0.32 * h, z0 - X * dz * (1 + warp * 0.2) + 0.3 * h);

@@ -6,7 +6,7 @@
     <title>Naina Dugar | Full-Stack Developer</title>
     <meta
       name="description"
-      content="Portfolio of Naina Dugar, full-stack developer working on AI engineering. About, projects, achievements and contact, around a portrait built from glowing dots."
+      content="Portfolio of Naina Dugar, full-stack developer working on AI engineering. Projects, skills, wins and contact, opening on a portrait built from glowing dots."
     />
     <meta name="theme-color" content="#0f110d" />
     <meta property="og:type" content="website" />
@@ -32,17 +32,18 @@
     <script type="module" src="./src/main.js"></script>
   </head>
   <body data-phase="loading" data-section="hero">
-    <a class="skip" href="#about">Skip to content</a>
+    <a class="skip" href="#work">Skip to content</a>
 
-    <!-- The dot portrait: one fixed WebGL canvas behind every section -->
+    <!-- One fixed WebGL canvas: the dot portrait on the intro, then the projects spiral -->
     <div class="stage" aria-hidden="true"></div>
 
     <header class="topbar">
       <a class="logo" href="#top">Naina.</a>
       <nav class="nav" aria-label="Sections">
-        <a class="pill" href="#about">About</a>
-        <a class="pill" href="#work">Work</a>
+        <a class="pill" href="#work">Projects</a>
+        <a class="pill" href="#skills">Skills</a>
         <a class="pill" href="#achievements">Wins</a>
+        <a class="pill" href="#about">About</a>
         <a class="pill" href="#contact">Contact</a>
         <a class="pill pill-solid" href="https://docs.google.com/document/d/1ZTDYSXBhKJdQ0tzVCfO_k-Ir_0YlQthtHQmTl7ctfqA/edit?usp=sharing" target="_blank" rel="noopener">Resume</a>
       </nav>
@@ -54,29 +55,34 @@
     <nav class="menu" id="menu" aria-label="Menu" inert></nav>
 
     <main>
-      <section class="hero" id="top" aria-label="Introduction" data-snap>
-        <h1 class="name">Naina Dugar</h1>
-        <p class="tagline">Full-Stack Developer | AI Engineering</p>
-        <div class="hero-foot">
-          <p class="avail"><i aria-hidden="true"></i><span></span></p>
-          <a class="pill" href="#work">View my work <span aria-hidden="true">↓</span></a>
-        </div>
-        <p class="status" role="alert" hidden>Could not load the portrait. Refresh to try again.</p>
-      </section>
+      <!-- The intro and the projects share one pinned screen: scrolling slides it sideways -->
+      <div class="journey" data-snap>
+        <div class="journey-pin">
+          <section class="hero" id="top" aria-label="Introduction">
+            <h1 class="name">Naina Dugar</h1>
+            <p class="tagline">Full-Stack Developer | AI Engineering</p>
+            <div class="hero-foot">
+              <p class="avail"><i aria-hidden="true"></i><span></span></p>
+              <a class="pill" href="#work">View my work <span aria-hidden="true">→</span></a>
+            </div>
+            <p class="status" role="alert" hidden>Could not load the portrait. Refresh to try again.</p>
+          </section>
 
-      <section class="about" id="about" aria-labelledby="about-title" data-snap></section>
-
-      <section class="work" id="work" aria-labelledby="work-title" data-snap>
-        <div class="work-pin">
-          <div class="work-stage" tabindex="0" role="group" aria-roledescription="carousel"></div>
-          <h2 class="sr-only" id="work-title">Projects</h2>
-          <div class="caption"></div>
-          <div class="meter"></div>
-          <div class="case" role="dialog" aria-modal="true" aria-label="Project" inert></div>
+          <section class="work" id="work" aria-labelledby="work-title">
+            <div class="work-stage" tabindex="0" role="group" aria-roledescription="carousel"></div>
+            <h2 class="sr-only" id="work-title">Projects</h2>
+            <div class="caption"></div>
+            <div class="meter"></div>
+            <div class="case" role="dialog" aria-modal="true" aria-label="Project" inert></div>
+          </section>
         </div>
-      </section>
+      </div>
+
+      <section class="skills" id="skills" aria-labelledby="skills-title" data-snap></section>
 
       <section class="achieve" id="achievements" aria-labelledby="achieve-title" data-snap></section>
+
+      <section class="about" id="about" aria-labelledby="about-title" data-snap></section>
 
       <section class="contact" id="contact" aria-labelledby="contact-title" data-snap></section>
     </main>

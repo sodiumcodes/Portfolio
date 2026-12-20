@@ -1,5 +1,5 @@
-// About, Achievements and Contact, written from content.js, plus their scroll effects.
-import { about, achievements, photo } from './content.js';
+// Skills, Achievements, About and Contact, written from content.js, plus their scroll effects.
+import { about, achievements, photo, skills } from './content.js';
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -69,6 +69,22 @@ export function renderAbout() {
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue);
   paint();
+}
+
+// ---------- Skills: one box per group, its skills inside ----------
+export function renderSkills() {
+  document.querySelector('.skills').innerHTML = `
+    <h2 class="skills-title reveal" id="skills-title">What I work with</h2>
+    <div class="skills-grid">
+      ${skills
+        .map(
+          (s, i) => `<article class="skill-box reveal${s.wide ? ' wide' : ''}" style="--i:${i + 1}">
+            <h3>${esc(s.group)}</h3>
+            <ul>${s.items.map((t) => `<li class="chip">${esc(t)}</li>`).join('')}</ul>
+          </article>`,
+        )
+        .join('')}
+    </div>`;
 }
 
 // ---------- Achievements: a curved row of glass cards you drag through ----------
@@ -263,7 +279,6 @@ export function renderContact() {
         <h2 class="contact-title reveal" id="contact-title" style="--i:1">Let's build something <em>together.</em></h2>
         <p class="contact-lead reveal" style="--i:2">${esc(about.open)}, in full-stack and AI engineering. If you have a role or a project in mind, send me an email or connect with me on LinkedIn.</p>
         <dl class="contact-facts reveal" style="--i:3">
-          <div><dt>Based in</dt><dd>${esc(about.location)}</dd></div>
           <div><dt>Open to</dt><dd>Internships · Full-time</dd></div>
           <div><dt>Focus</dt><dd>Full-stack · AI engineering</dd></div>
         </dl>
@@ -287,7 +302,7 @@ export function renderContact() {
       </div>
     </div>
     <footer class="foot">
-      <span>© ${new Date().getFullYear()} Naina Dugar · ${esc(about.location)}</span>
+      <span>© ${new Date().getFullYear()} Naina Dugar</span>
     </footer>`;
 
   // The frame takes the photo's own shape, so nothing is cropped.

@@ -2,6 +2,8 @@
 // the next stop with a slow eased glide, however small the gesture was. Stops are the top of
 // every [data-snap] section, one per project card inside the pinned projects, and extra stops
 // inside any section taller than the screen so all of it can be read.
+// The first screen of scrolling is special: the pinned intro slides out to the left while the
+// projects slide in from the right (.journey in index.html).
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const body = document.body;
@@ -24,6 +26,32 @@ function frame(now) {
 }
 
 const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
+
+// ---------- The sideways slide from the intro to the projects ----------
+const journey = document.querySelector('.journey');
+const journeyPin = journey.querySelector('.journey-pin');
+const hero = journey.querySelector('.hero');
+const work = journey.querySelector('.work');
+/** How far the page scrolls while the projects slide in; they start at this scroll position. */
+export const slideLength = () => innerHeight;
+/** 0 on the intro, 1 once the projects fill the screen. */
+export const slideProgress = () => clamp(scrollY / slideLength(), 0, 1);
+/** The scrolling left for travelling through the project cards. */
+export const runway = () => Math.max(1, journey.offsetHeight - journeyPin.offsetHeight - slideLength());
+let placed = -1;
+export function placeSlide() {
+  const p = slideProgress();
+  if (p === placed) return;
+  placed = p;
+  hero.style.transform = p ? `translateX(${-p * 100}%)` : '';
+  work.style.transform = p < 1 ? `translateX(${(1 - p) * 100}%)` : 'none';
+}
+/** Where the page has to be scrolled to for a section to fill the screen. */
+export function sectionY(el) {
+  if (el === hero) return 0;
+  if (el === work) return slideLength();
+  return el.getBoundingClientRect().top + scrollY;
+}
 
 export function scrollToY(y, dur) {
   y = clamp(Math.round(y), 0, maxScroll());
@@ -51,9 +79,8 @@ export function stops() {
     const h = el.offsetHeight;
     const cards = Number(el.dataset.cards) || 0;
     if (cards > 1) {
-      const pin = el.querySelector('.work-pin');
-      const run = h - (pin ? pin.offsetHeight : vh);
-      for (let i = 0; i < cards; i++) out.push(top + (i / (cards - 1)) * run);
+      out.push(top);
+      for (let i = 0; i < cards; i++) out.push(slideLength() + (i / (cards - 1)) * runway());
       continue;
     }
     out.push(top);
@@ -84,6 +111,13 @@ function nearest() {
 }
 
 export function initSnap() {
+  placeSlide();
+  addEventListener('scroll', placeSlide, { passive: true });
+  // Tabbing into whichever of the two is off screen brings it in.
+  work.addEventListener('focusin', () => slideProgress() < 1 && scrollToY(slideLength()));
+  hero.addEventListener('focusin', () => slideProgress() > 0 && scrollToY(0));
+  const onIntro = () => scrollY < slideLength() - 2;
+
   // True while a case study or the phone menu covers the page: the page behind stays put.
   const caseOpen = () => body.dataset.case === 'open' || body.dataset.menu === 'open';
 
@@ -102,12 +136,14 @@ export function initSnap() {
         if (!e.target.closest?.('.case-panel')) e.preventDefault();
         return;
       }
-      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return; // sideways: the carousels
+      // Sideways belongs to the carousels, except on the intro, where it slides the page.
+      const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+      if ((sideways && !onIntro()) || (!e.deltaY && !e.deltaX)) return;
       e.preventDefault();
       if (gap > 180) gesture = false;
       if (gesture || anim) return;
       gesture = true;
-      step(Math.sign(e.deltaY));
+      step(Math.sign(sideways ? e.deltaX : e.deltaY));
     },
     { passive: false },
   );
@@ -140,7 +176,13 @@ export function initSnap() {
     const p = e.changedTouches[0];
     const dy = t.y - p.clientY;
     const dx = t.x - p.clientX;
-    if (Math.abs(dy) < 30 || Math.abs(dy) < Math.abs(dx)) return;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      // Swiping sideways slides between the intro and the first project.
+      if (dx > 30 && onIntro()) step(1);
+      else if (dx < -30 && Math.abs(scrollY - slideLength()) < 4) step(-1);
+      return;
+    }
+    if (Math.abs(dy) < 30) return;
     step(Math.sign(dy));
   });
 
@@ -152,7 +194,8 @@ export function initSnap() {
     const k = e.key;
     if (k === ' ' && /^(BUTTON|A)$/.test(tg.tagName)) return;
     let dir = 0;
-    if (k === 'PageDown' || k === 'ArrowDown' || (k === ' ' && !e.shiftKey)) dir = 1;
+    if (k === 'ArrowRight' && onIntro()) dir = 1;
+    else if (k === 'PageDown' || k === 'ArrowDown' || (k === ' ' && !e.shiftKey)) dir = 1;
     else if (k === 'PageUp' || k === 'ArrowUp' || (k === ' ' && e.shiftKey)) dir = -1;
     else if (k === 'Home' || k === 'End') {
       e.preventDefault();
@@ -171,7 +214,7 @@ export function initSnap() {
     const el = document.getElementById(a.getAttribute('href').slice(1));
     if (!el) return;
     e.preventDefault();
-    scrollToY(el.getBoundingClientRect().top + scrollY);
+    scrollToY(sectionY(el));
     if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
     el.focus({ preventScroll: true });
   });
